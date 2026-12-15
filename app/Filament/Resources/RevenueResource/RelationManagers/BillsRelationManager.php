@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\RevenueResource\RelationManagers;
 
 use App\Filament\Resources\BillResource;
+use App\Models\Bill;
 use Filament\Forms;
 use Filament\Forms\Form;
 use Filament\Resources\RelationManagers\RelationManager;
@@ -19,6 +20,11 @@ class BillsRelationManager extends RelationManager
     protected static ?string $pluralModelLabel = 'Gastos';
 
     protected static ?string $title = 'Gastos';
+
+    public function isReadOnly(): bool
+    {
+        return false;
+    }
 
     public function form(Form $form): Form
     {
@@ -56,6 +62,7 @@ class BillsRelationManager extends RelationManager
     public function table(Table $table): Table
     {
         return $table
+            ->recordAction(null)
             ->columns([
                 Tables\Columns\TextColumn::make('name')
                     ->label('Concepto')
@@ -107,6 +114,14 @@ class BillsRelationManager extends RelationManager
                     ->relationship('paymentMethod', 'name')
                     ->preload()
                     ->searchable(),
+                SelectFilter::make('type')
+                    ->label('Tipo')
+                    ->options([
+                        Bill::TYPE_GASTO => 'Gasto',
+                        Bill::TYPE_EXTRA => 'Gasto Extra',
+                        Bill::TYPE_AHORRO => 'Gasto del Ahorro',
+                    ])
+                    ->native(false),
             ])
             ->headerActions([
                 Tables\Actions\Action::make('create')
@@ -118,7 +133,6 @@ class BillsRelationManager extends RelationManager
             ])
             ->actions([
                 Tables\Actions\EditAction::make(),
-                Tables\Actions\DeleteAction::make(),
             ]);
     }
 }

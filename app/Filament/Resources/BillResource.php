@@ -9,8 +9,10 @@ use Filament\Forms;
 use Filament\Forms\Form;
 use Filament\Resources\Resource;
 use Filament\Tables;
+use Filament\Tables\Filters\Filter;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
+use Illuminate\Support\Carbon;
 
 class BillResource extends Resource
 {
@@ -58,6 +60,8 @@ class BillResource extends Resource
                     ->label('Categoría')
                     ->relationship('category', 'name')
                     ->native(false)
+                    ->searchable()
+                    ->preload()
                     ->required(),
                 Forms\Components\Select::make('payment_method_id')
                     ->label('Método de pago')
@@ -119,6 +123,34 @@ class BillResource extends Resource
                     ->relationship('paymentMethod', 'name')
                     ->preload()
                     ->searchable(),
+                SelectFilter::make('type')
+                    ->label('Tipo')
+                    ->options([
+                        Bill::TYPE_GASTO => 'Gasto',
+                        Bill::TYPE_EXTRA => 'Gasto Extra',
+                        Bill::TYPE_AHORRO => 'Gasto del Ahorro',
+                    ])
+                    ->native(false),
+                Filter::make('month_year')
+                    ->form([
+                        Forms\Components\TextInput::make('month_year')
+                            ->label('Mes y año')
+                            ->type('month'), // El navegador renderiza un selector nativo de mes (devuelve YYYY-MM)
+                    ])
+                    ->query(function ($query, array $data) {
+                        if (empty($data['month_year'])) {
+                            return;
+                        }
+
+                        // Parseamos el string YYYY-MM que envía el navegador
+                        $date = Carbon::parse($data['month_year']);
+
+                        // whereBetween permite a la BD usar los índices de la columna 'date'
+                        $query->whereBetween('date', [
+                            $date->copy()->startOfMonth(),
+                            $date->copy()->endOfMonth(),
+                        ]);
+                    }),
             ])
             ->actions([
                 Tables\Actions\EditAction::make(),

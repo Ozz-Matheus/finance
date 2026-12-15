@@ -4,7 +4,7 @@
     <ul class="space-x-1 text-sm text-gray-600 dark:text-gray-300">
         @foreach ($this->top_categorias_del_mes as $categoria => $total)
             <li class="flex justify-between">
-                <span><strong>{{ $categoria }}</strong></span>
+                <span>{{ $categoria }}</span>
                 <span class="font-medium text-gray-900 dark:text-white">${{ number_format($total, 2) }}</span>
             </li>
         @endforeach

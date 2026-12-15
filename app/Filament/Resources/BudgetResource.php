@@ -85,21 +85,22 @@ class BudgetResource extends Resource
                 Filter::make('month_year')
                     ->form([
                         Forms\Components\TextInput::make('month_year')
-                            ->label('Mes y año (MM/YYYY)')
-                            ->placeholder('07/2025'),
+                            ->label('Mes y año')
+                            ->type('month'), // El navegador renderiza un selector nativo de mes (devuelve YYYY-MM)
                     ])
                     ->query(function ($query, array $data) {
                         if (empty($data['month_year'])) {
                             return;
                         }
 
-                        try {
-                            $date = Carbon::createFromFormat('m/Y', $data['month_year']);
-                            $query->whereMonth('date', $date->month)
-                                ->whereYear('date', $date->year);
-                        } catch (\Exception $e) {
-                            // Formato inválido: no aplicar filtro
-                        }
+                        // Parseamos el string YYYY-MM que envía el navegador
+                        $date = Carbon::parse($data['month_year']);
+
+                        // whereBetween permite a la BD usar los índices de la columna 'date'
+                        $query->whereBetween('date', [
+                            $date->copy()->startOfMonth(),
+                            $date->copy()->endOfMonth(),
+                        ]);
                     }),
 
             ])

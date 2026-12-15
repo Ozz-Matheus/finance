@@ -9,6 +9,7 @@ use Filament\Forms\Form;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
+use Spatie\Permission\Models\Role;
 
 class UserResource extends Resource
 {
@@ -59,7 +60,7 @@ class UserResource extends Resource
                     ->relationship('roles', 'name')
                     ->multiple()
                     ->options(function () {
-                        $roles = \Spatie\Permission\Models\Role::pluck('name', 'id');
+                        $roles = Role::pluck('name', 'id');
 
                         if (! auth()->user()->hasRole('super_admin')) {
                             $roles = $roles->reject(fn ($name) => $name === 'super_admin');
