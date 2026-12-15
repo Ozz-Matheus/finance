@@ -4,12 +4,14 @@ namespace App\Filament\Resources\RevenueResource\RelationManagers;
 
 use App\Filament\Resources\BillResource;
 use App\Models\Bill;
+use App\Services\FinanceCsvExporter;
 use Filament\Forms;
 use Filament\Forms\Form;
 use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Tables;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
+use Illuminate\Support\Facades\Gate;
 
 class BillsRelationManager extends RelationManager
 {
@@ -124,6 +126,22 @@ class BillsRelationManager extends RelationManager
                     ->native(false),
             ])
             ->headerActions([
+                Tables\Actions\Action::make('exportCsv')
+                    ->label('Exportar CSV del mes')
+                    ->icon('heroicon-o-document-arrow-down')
+                    ->visible(fn (): bool => auth()->user()?->can('viewAny', Bill::class) ?? false)
+                    ->action(function () {
+                        Gate::authorize('viewAny', Bill::class);
+                        $revenue = $this->getOwnerRecord();
+                        $query = Bill::query()->where('revenue_id', $revenue->getKey());
+                        $filename = 'finance-gastos-'.$revenue->date->format('Y-m').'.csv';
+
+                        return app(FinanceCsvExporter::class)->download(
+                            $filename,
+                            fn ($output) => app(FinanceCsvExporter::class)->writeBills($output, $query),
+                        );
+                    }),
+
                 Tables\Actions\Action::make('create')
                     ->label('Crear Gasto')
                     ->button()

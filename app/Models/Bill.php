@@ -21,6 +21,7 @@ class Bill extends Model
 
     protected $casts = [
         'date' => 'date',
+        'cost' => 'decimal:2',
     ];
 
     protected static function booted(): void

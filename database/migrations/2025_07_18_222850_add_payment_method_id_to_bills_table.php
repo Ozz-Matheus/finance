@@ -11,9 +11,13 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('bills', function (Blueprint $table) {
-            $table->foreignId('payment_method_id')->constrained()->after('category_id');
-        });
+        // En algunas bases (como producción) la columna ya existe aunque la
+        // migración no esté registrada en la tabla migrations.
+        if (! Schema::hasColumn('bills', 'payment_method_id')) {
+            Schema::table('bills', function (Blueprint $table) {
+                $table->foreignId('payment_method_id')->constrained()->after('category_id');
+            });
+        }
     }
 
     /**
