@@ -2,15 +2,14 @@
 
 namespace App\Filament\Resources;
 
+use App\Filament\Filters\MonthYearFilter;
 use App\Filament\Resources\BudgetResource\Pages;
 use App\Models\Budget;
 use Filament\Forms;
 use Filament\Forms\Form;
 use Filament\Resources\Resource;
 use Filament\Tables;
-use Filament\Tables\Filters\Filter;
 use Filament\Tables\Table;
-use Illuminate\Support\Carbon;
 
 class BudgetResource extends Resource
 {
@@ -82,26 +81,7 @@ class BudgetResource extends Resource
             ->defaultSort('id', 'desc')
             ->filters([
 
-                Filter::make('month_year')
-                    ->form([
-                        Forms\Components\TextInput::make('month_year')
-                            ->label('Mes y año')
-                            ->type('month'), // El navegador renderiza un selector nativo de mes (devuelve YYYY-MM)
-                    ])
-                    ->query(function ($query, array $data) {
-                        if (empty($data['month_year'])) {
-                            return;
-                        }
-
-                        // Parseamos el string YYYY-MM que envía el navegador
-                        $date = Carbon::parse($data['month_year']);
-
-                        // whereBetween permite a la BD usar los índices de la columna 'date'
-                        $query->whereBetween('date', [
-                            $date->copy()->startOfMonth(),
-                            $date->copy()->endOfMonth(),
-                        ]);
-                    }),
+                MonthYearFilter::make('month_year'),
 
             ])
             ->actions([
