@@ -82,6 +82,20 @@ class FinanceCsvExportTest extends TestCase
         $this->assertSame(['2026-10', '21000.00', '0.00', '3000.00', '8000.00', '0.00', '0.00'], $rows[2]);
     }
 
+    public function test_revenues_export_can_be_limited_to_one_month(): void
+    {
+        $rows = $this->rows(fn ($out) => app(FinanceCsvExporter::class)
+            ->writeRevenues($out, FinanceCsvExporter::forPeriod(Revenue::query(), '2026-10')));
+
+        $this->assertCount(2, $rows); // encabezado + octubre
+        $this->assertSame('2026-10', $rows[1][0]);
+    }
+
+    public function test_period_options_list_revenue_months_newest_first(): void
+    {
+        $this->assertSame(['2026-10', '2026-09'], array_keys(FinanceCsvExporter::periodOptions()));
+    }
+
     public function test_cost_keeps_cents(): void
     {
         $this->assertSame('249.90', Bill::query()->where('name', 'Súper, frutas')->value('cost'));

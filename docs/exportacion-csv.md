@@ -6,7 +6,7 @@ La exportación sirve para abrir tus datos en Excel o para dárselos a un LLM (C
 
 - **Gastos > Exportar CSV:** elige el mes y, si quieres, filtra por fechas, categoría o método de pago. Sin filtros descarga **todos** los gastos, no solo los visibles en la tabla.
 - **Ingresos & Extras > abrir un mes > Gastos > Exportar CSV del mes:** todos los gastos de ese ingreso mensual.
-- **Ingresos & Extras > Exportar CSV:** un resumen por mes de ingresos y totales gastados.
+- **Ingresos & Extras > Exportar CSV:** elige el mes (o todos) para descargar el ingreso, extra, ahorro y totales gastados de ese mes.
 
 Los archivos están en UTF-8 con BOM, separados por comas y con punto decimal, para que Excel muestre bien los acentos.
 
@@ -23,7 +23,7 @@ Los archivos están en UTF-8 con BOM, separados por comas y con punto decimal, p
 | categoria | Mercado | Nombre de la categoría |
 | metodo_de_pago | Débito Nu | Nombre del método de pago |
 
-**Ingresos** (`finance-ingresos-AAAAMMDD.csv`):
+**Ingresos** (`finance-ingresos-AAAA-MM.csv`):
 
 | Columna | Descripción |
 |---|---|
@@ -37,7 +37,7 @@ Los archivos están en UTF-8 con BOM, separados por comas y con punto decimal, p
 
 ## Usarlo con un LLM
 
-Adjunta los dos archivos (gastos de los meses que te interesen e ingresos) y pega algo como esto:
+Exporta **el mismo mes** en Gastos y en Ingresos & Extras (por ejemplo, Noviembre 2026), adjunta los dos archivos y pega algo como esto. Para comparar contra otros meses, exporta los ingresos con **Todos los meses**:
 
 ~~~text
 Te adjunto dos CSV con mis finanzas personales, montos en pesos mexicanos.

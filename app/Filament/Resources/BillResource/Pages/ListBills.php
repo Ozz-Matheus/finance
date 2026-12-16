@@ -6,7 +6,6 @@ use App\Filament\Resources\BillResource;
 use App\Models\Bill;
 use App\Models\Category;
 use App\Models\PaymentMethod;
-use App\Models\Revenue;
 use App\Services\FinanceCsvExporter;
 use Filament\Actions;
 use Filament\Forms\Components\DatePicker;
@@ -31,13 +30,7 @@ class ListBills extends ListRecords
                     Select::make('period')
                         ->label('Mes y año')
                         ->placeholder('Todos los meses')
-                        ->options(fn (): array => Revenue::query()
-                            ->orderByDesc('date')
-                            ->get(['date'])
-                            ->mapWithKeys(fn (Revenue $revenue): array => [
-                                $revenue->date->format('Y-m') => ucfirst($revenue->date->locale('es')->translatedFormat('F Y')),
-                            ])
-                            ->all())
+                        ->options(fn (): array => FinanceCsvExporter::periodOptions())
                         ->searchable(),
                     DatePicker::make('from')->label('Desde (opcional)')->native(false),
                     DatePicker::make('to')->label('Hasta (opcional)')->native(false)->afterOrEqual('from'),
@@ -54,10 +47,7 @@ class ListBills extends ListRecords
                     Gate::authorize('viewAny', Bill::class);
 
                     $period = $data['period'] ?? null;
-                    $query = Bill::query()
-                        ->when($period, fn ($query, $value) => $query
-                            ->whereYear('date', substr($value, 0, 4))
-                            ->whereMonth('date', substr($value, 5, 2)))
+                    $query = FinanceCsvExporter::forPeriod(Bill::query(), $period)
                         ->when($data['from'] ?? null, fn ($query, $date) => $query->whereDate('date', '>=', $date))
                         ->when($data['to'] ?? null, fn ($query, $date) => $query->whereDate('date', '<=', $date))
                         ->when($data['category_id'] ?? null, fn ($query, $id) => $query->where('category_id', $id))

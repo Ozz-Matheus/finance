@@ -28,6 +28,36 @@ class FinanceCsvExporter
         Bill::TYPE_AHORRO => 'Gasto del Ahorro',
     ];
 
+    /**
+     * Meses con ingreso registrado, para el selector "Mes y año" de las exportaciones.
+     *
+     * @return array<string, string> ['2026-11' => 'Noviembre 2026', ...]
+     */
+    public static function periodOptions(): array
+    {
+        return Revenue::query()
+            ->orderByDesc('date')
+            ->get(['date'])
+            ->mapWithKeys(fn (Revenue $revenue): array => [
+                $revenue->date->format('Y-m') => ucfirst($revenue->date->locale('es')->translatedFormat('F Y')),
+            ])
+            ->all();
+    }
+
+    /**
+     * Filtra la consulta al mes AAAA-MM de la columna date; sin periodo no filtra.
+     */
+    public static function forPeriod(Builder $query, ?string $period): Builder
+    {
+        if (! $period) {
+            return $query;
+        }
+
+        return $query
+            ->whereYear('date', substr($period, 0, 4))
+            ->whereMonth('date', substr($period, 5, 2));
+    }
+
     public function download(string $filename, callable $writer): StreamedResponse
     {
         return response()->streamDownload(function () use ($writer): void {
