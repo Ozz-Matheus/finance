@@ -4,6 +4,7 @@ namespace App\Filament\Resources\RevenueResource\RelationManagers;
 
 use App\Filament\Resources\BillResource;
 use App\Models\Bill;
+use App\Rules\RevenueExistsForMonth;
 use App\Services\FinanceCsvExporter;
 use Filament\Forms;
 use Filament\Forms\Form;
@@ -42,7 +43,8 @@ class BillsRelationManager extends RelationManager
                 Forms\Components\DatePicker::make('date')
                     ->label('Fecha')
                     ->native(false)
-                    ->required(),
+                    ->required()
+                    ->rules([new RevenueExistsForMonth]),
                 Forms\Components\Select::make('type')
                     ->label('Tipo')
                     ->options([

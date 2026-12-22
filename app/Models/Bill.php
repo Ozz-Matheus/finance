@@ -27,7 +27,8 @@ class Bill extends Model
     protected static function booted(): void
     {
         static::saving(function (Bill $bill) {
-            if (! $bill->revenue_id && $bill->date) {
+            // El gasto pertenece siempre al ingreso del mes de su fecha, también al editarla.
+            if ($bill->date) {
                 $revenue = Revenue::whereYear('date', $bill->date->year)
                     ->whereMonth('date', $bill->date->month)
                     ->first();
