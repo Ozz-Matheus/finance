@@ -3,6 +3,7 @@
 namespace App\Filament\Resources;
 
 use App\Filament\Resources\CategoryResource\Pages;
+use App\Filament\Tables\TableDefaults;
 use App\Models\Category;
 use Filament\Forms;
 use Filament\Forms\Form;
@@ -55,16 +56,7 @@ class CategoryResource extends Resource
                     ->money('MXN')
                     ->sortable()
                     ->summarize(Tables\Columns\Summarizers\Sum::make()->label('Total')->money('MXN')),
-                Tables\Columns\TextColumn::make('created_at')
-                    ->label('Creado en')
-                    ->since()
-                    ->sortable()
-                    ->toggleable(isToggledHiddenByDefault: true),
-                Tables\Columns\TextColumn::make('updated_at')
-                    ->label('Actualizado en')
-                    ->since()
-                    ->sortable()
-                    ->toggleable(isToggledHiddenByDefault: true),
+                ...TableDefaults::timestamps(),
             ])
             ->defaultSort('name', 'asc')
             ->filters([

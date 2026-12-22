@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\RevenueResource\RelationManagers;
 
 use App\Filament\Resources\BillResource;
+use App\Filament\Tables\TableDefaults;
 use App\Models\Bill;
 use App\Rules\RevenueExistsForMonth;
 use App\Services\FinanceCsvExporter;
@@ -94,16 +95,7 @@ class BillsRelationManager extends RelationManager
                     ->label('Método de pago')
                     ->sortable()
                     ->searchable(),
-                Tables\Columns\TextColumn::make('created_at')
-                    ->label('Creado en')
-                    ->since()
-                    ->sortable()
-                    ->toggleable(isToggledHiddenByDefault: true),
-                Tables\Columns\TextColumn::make('updated_at')
-                    ->label('Actualizado en')
-                    ->since()
-                    ->sortable()
-                    ->toggleable(isToggledHiddenByDefault: true),
+                ...TableDefaults::timestamps(),
 
             ])
             ->defaultSort('date', 'desc')

@@ -4,6 +4,7 @@ namespace App\Filament\Resources;
 
 use App\Filament\Resources\RevenueResource\Pages;
 use App\Filament\Resources\RevenueResource\RelationManagers\BillsRelationManager;
+use App\Filament\Tables\TableDefaults;
 use App\Models\Revenue;
 use App\Rules\UniqueRevenueMonth;
 use Filament\Forms;
@@ -80,16 +81,7 @@ class RevenueResource extends Resource
                     ->label('Ahorro')
                     ->numeric()
                     ->money('MXN'),
-                Tables\Columns\TextColumn::make('created_at')
-                    ->label('Creado en')
-                    ->since()
-                    ->sortable()
-                    ->toggleable(isToggledHiddenByDefault: true),
-                Tables\Columns\TextColumn::make('updated_at')
-                    ->label('Actualizado en')
-                    ->since()
-                    ->sortable()
-                    ->toggleable(isToggledHiddenByDefault: true),
+                ...TableDefaults::timestamps(),
             ])
             ->defaultSort('id', 'desc')
             ->filters([

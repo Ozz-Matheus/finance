@@ -4,6 +4,7 @@ namespace App\Filament\Resources;
 
 use App\Filament\Filters\MonthYearFilter;
 use App\Filament\Resources\BudgetResource\Pages;
+use App\Filament\Tables\TableDefaults;
 use App\Models\Budget;
 use Filament\Forms;
 use Filament\Forms\Form;
@@ -66,16 +67,7 @@ class BudgetResource extends Resource
                     ->numeric()
                     ->sortable()
                     ->searchable(),
-                Tables\Columns\TextColumn::make('created_at')
-                    ->label('Creado en')
-                    ->since()
-                    ->sortable()
-                    ->toggleable(isToggledHiddenByDefault: true),
-                Tables\Columns\TextColumn::make('updated_at')
-                    ->label('Actualizado en')
-                    ->since()
-                    ->sortable()
-                    ->toggleable(isToggledHiddenByDefault: true),
+                ...TableDefaults::timestamps(),
 
             ])
             ->defaultSort('id', 'desc')

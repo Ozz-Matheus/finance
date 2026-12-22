@@ -3,6 +3,7 @@
 namespace App\Filament\Resources;
 
 use App\Filament\Resources\PaymentMethodResource\Pages;
+use App\Filament\Tables\TableDefaults;
 use App\Models\PaymentMethod;
 use Filament\Forms;
 use Filament\Forms\Form;
@@ -45,16 +46,7 @@ class PaymentMethodResource extends Resource
                     ->label('Nombre')
                     ->sortable()
                     ->searchable(),
-                Tables\Columns\TextColumn::make('created_at')
-                    ->label('Creado en')
-                    ->since()
-                    ->sortable()
-                    ->toggleable(isToggledHiddenByDefault: true),
-                Tables\Columns\TextColumn::make('updated_at')
-                    ->label('Actualizado en')
-                    ->since()
-                    ->sortable()
-                    ->toggleable(isToggledHiddenByDefault: true),
+                ...TableDefaults::timestamps(),
             ])
             ->defaultSort('id', 'asc')
             ->filters([

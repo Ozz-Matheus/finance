@@ -4,6 +4,7 @@ namespace App\Filament\Resources;
 
 use App\Filament\Filters\MonthYearFilter;
 use App\Filament\Resources\BillResource\Pages;
+use App\Filament\Tables\TableDefaults;
 use App\Models\Bill;
 use App\Rules\RevenueExistsForMonth;
 use Filament\Forms;
@@ -99,16 +100,7 @@ class BillResource extends Resource
                     ->label('Método de pago')
                     ->sortable()
                     ->searchable(),
-                Tables\Columns\TextColumn::make('created_at')
-                    ->label('Creado en')
-                    ->since()
-                    ->sortable()
-                    ->toggleable(isToggledHiddenByDefault: true),
-                Tables\Columns\TextColumn::make('updated_at')
-                    ->label('Actualizado en')
-                    ->since()
-                    ->sortable()
-                    ->toggleable(isToggledHiddenByDefault: true),
+                ...TableDefaults::timestamps(),
             ])
             ->defaultSort('date', 'desc')
             ->filters([
