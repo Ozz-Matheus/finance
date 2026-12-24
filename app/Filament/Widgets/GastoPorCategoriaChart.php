@@ -9,7 +9,7 @@ class GastoPorCategoriaChart extends BarChartWidget
 {
     protected static ?string $heading = 'Top 5 categorías de gasto';
 
-    protected static ?int $sort = 2;
+    protected static ?int $sort = 3;
 
     protected function getData(): array
     {

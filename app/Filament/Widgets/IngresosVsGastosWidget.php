@@ -4,44 +4,46 @@ namespace App\Filament\Widgets;
 
 use App\Filament\Resources\RevenueResource;
 use App\Models\Bill;
-use App\Models\Revenue;
+use App\Services\MonthlySummary;
 use Filament\Widgets\StatsOverviewWidget as BaseWidget;
-use Filament\Widgets\StatsOverviewWidget\Card;
+use Filament\Widgets\StatsOverviewWidget\Stat;
 
 class IngresosVsGastosWidget extends BaseWidget
 {
     protected static ?int $sort = 1;
 
-    protected function getCards(): array
+    protected function getStats(): array
     {
-        $month = now()->month;
-        $year = now()->year;
+        $summary = MonthlySummary::current();
 
-        $ingresos = Revenue::whereMonth('date', $month)->whereYear('date', $year)->sum('amount');
-        $gastos = Bill::whereMonth('date', $month)->whereYear('date', $year)->sum('cost');
+        if (! $summary) {
+            return [
+                Stat::make('Este mes', 'Sin ingreso')
+                    ->description('Registra el ingreso de este mes para empezar')
+                    ->color('warning')
+                    ->url(RevenueResource::getUrl('index')),
+            ];
+        }
 
-        $currentRevenue = Revenue::whereMonth('date', now()->month)
-            ->whereYear('date', now()->year)
-            ->first();
+        $url = RevenueResource::getUrl('view', ['record' => $summary->revenue]);
+        $money = fn (float $amount): string => '$'.number_format($amount, 2);
 
-        $dynamicLink = $currentRevenue ? RevenueResource::getUrl('view', ['record' => $currentRevenue]) : RevenueResource::getUrl('index');
+        $balance = fn (string $label, string $type): Stat => Stat::make(
+            $summary->remaining($type) >= 0 ? "Te quedan {$label}" : "Te pasaste {$label}",
+            $money(abs($summary->remaining($type))),
+        )
+            ->description("Gastado {$money($summary->spent($type))} de {$money($summary->income($type))}")
+            ->color($summary->remaining($type) >= 0 ? 'success' : 'danger')
+            ->url($url);
 
         return [
-            Card::make('Ingresos', '$'.number_format($ingresos, 2))
-                ->description('Este mes')
-                ->color('success')
-                ->url($dynamicLink)
-                ->openUrlInNewTab(false)
-                ->color('primary')
-                ->extraAttributes(['class' => 'cursor-pointer']),
-
-            Card::make('Total', '$'.number_format($gastos, 2))
-                ->description('Este mes')
-                ->color('danger'),
-
-            Card::make('Balance', '$'.number_format($ingresos - $gastos, 2))
-                ->description('Este mes')
-                ->color($ingresos - $gastos >= 0 ? 'success' : 'danger'),
+            $balance('del ingreso', Bill::TYPE_GASTO),
+            $balance('del ingreso extra', Bill::TYPE_EXTRA),
         ];
+    }
+
+    protected function getColumns(): int
+    {
+        return 2;
     }
 }

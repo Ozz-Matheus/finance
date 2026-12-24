@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
@@ -24,12 +25,13 @@ class Category extends Model
         return $this->hasMany(Bill::class);
     }
 
-    public function getBudgetAmount(string $date): float
+    /**
+     * Presupuesto del mes de esa fecha; si no hay uno, la cantidad de la categoría.
+     */
+    public function getBudgetAmount(CarbonInterface $date): float
     {
-        return $this->budgets()
-            ->whereDate('date', $date)
-            ->value('amount')
-            ?? $this->amount
-            ?? 0;
+        $budget = $this->budgets->first(fn (Budget $budget): bool => $budget->date->isSameMonth($date));
+
+        return (float) ($budget?->amount ?? $this->amount ?? 0);
     }
 }
